@@ -1,0 +1,18 @@
+{
+  "name": "merle-codebuddy-skills",
+  "owner": {
+    "name": "MerleMa"
+  },
+  "description": "个人 CodeBuddy 插件市场：软件设计文档、代码评审等插件",
+  "version": "1.0.0",
+  "plugins": [
+    {
+      "name": "software-design-doc",
+      "source": "./plugins/software-design-doc",
+      "description": "概要设计(HLD)与详细设计(LLD)文档生成/评审，区分全新设计与补充设计，含图表与决策留痕",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["设计文档", "概要设计", "详细设计", "HLD", "LLD"]
+    }
+  ]
+}
