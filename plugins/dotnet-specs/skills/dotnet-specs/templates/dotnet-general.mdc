@@ -1,0 +1,125 @@
+---
+description: .NET 通用编码规范（分层依赖、构建、DI、异常日志、异步并发、数据访问、通信、配置、UI/MVVM、命名、测试）。编写或修改 C#/.NET 代码、评审 PR 时适用。
+alwaysApply: false
+enabled: true
+spec-source: MerleMa/CodeBuddySkills
+spec-version: 1.0.0
+updatedAt: 2026-12-03
+---
+
+# .NET 通用规范（执行版）
+
+> 本文件只放**红线 + 自检**，完整条款（理由、反例、代码样例）见项目 `docs/` 下的规范正文。禁止把全文本地复制进来。
+
+## 1 分层与依赖（红线）
+
+1. 依赖单向：`Main → View/ViewModel → Domain → DAL → Infrastructure → Utils`。
+2. `Model` **零项目引用**；出现 `Model → DAL` 即架构缺陷。
+3. 通用库（`CommonLib.*`）**不得**引用应用壳（`Xxx.Infrastructure/Models`）。
+4. 只有 `Main` 是组合根；其它项目不 `new` 基础设施、不读配置、不注册容器。
+5. 跨层引用、反向引用一律视为缺陷，能用架构测试/构建 Target 拦住就不要靠评审。
+
+## 2 构建与依赖
+
+1. `Directory.Build.props` 单点定义 TFM/RID/Nullable/ImplicitUsings/Version；csproj 不重复。
+2. `Directory.Packages.props` 集中包版本；`PackageReference` **禁止**写 `Version`。
+3. 版本号单点，UI 显示读 `AssemblyInformationalVersion`。
+4. 新项目 `Nullable=enable`；新 NuGet 包须说明理由与许可。
+5. 禁止用 `<Compile Remove>` / `<Compile Link>` 雪藏死代码或跨 TFM 复用源码——直接删除。
+
+## 3 依赖注入
+
+1. 注册只走 `AddXxx(this IStyletIoCBuilder/IServiceCollection)` 扩展方法；组合根一行一能力。
+2. 生命周期显式声明：无状态=瞬时；连接/缓存/Store/Monitor=单例。
+3. **禁止服务定位器**：业务与 UI 代码不得 `Container.Get<T>()` / `IocLocator.Instance`。
+4. 构造注入 > **7** 个依赖 → 拆分；单类 > **1500** 行 → 拆分。
+5. 禁止静态单例/全局可变配置类代替 DI。
+
+## 4 异常与日志
+
+1. 三处钩子齐全：`DispatcherUnhandledException`、`AppDomain.UnhandledException`、`TaskScheduler.UnobservedTaskException`（`SetObserved()`）。
+2. 启动前异常 → 弹框 + 退出；运行期异常 → 记录后继续。
+3. 业务代码注入 `ILogger<T>`；静态工具类才用静态门面。
+4. 日志必须含：时间、线程、业务主键（任务号/单据号/设备号）、异常全文。
+5. 禁止 `catch {}`、`catch (Exception ex) { throw ex; }`；高频循环（>10 次/秒）禁 Info 以上。
+6. 日志分级落盘 + 按日滚动；多进程写同一目录用 MinimalLock。
+
+## 5 异步与并发
+
+1. `XxxAsync` 命名；**禁止** `async void`（框架钩子除外，且必须内部 try/catch）。
+2. `CancellationToken ct = default` 作为最后参数，从入口贯通到 I/O，中间层不得丢弃。
+3. 禁止 `.Result` / `.Wait()` / `Thread.Sleep`。
+4. 禁止无退出条件的 `while(true)`；后台循环用 `ct` + `PeriodicTimer`。
+5. 跨 `await` 临界区用 `SemaphoreSlim` / `AsyncLock`，不用 `lock`。
+6. 生产者-消费者用 `Channel<T>`（有界 + `FullMode.Wait` 形成背压），按业务主题分区串行。
+7. 并发写共享存储：单队列 + 超时 + 指数退避，禁止散落 `lock` 打补丁。
+8. UI 线程切换集中封装（`IUiDispatcher` / `Execute.OnUIThread`），禁止每个页面各自 `CheckAccess()`。
+9. 后台长任务的异常必须被观察。
+
+## 6 数据访问
+
+1. **一个项目一种主 ORM**；实体不挂多套映射特性。
+2. 统一 `EntityBase`：雪花 ID、`CreatedAt/UpdatedAt`、`IsDeleted`、`Version`；`Id == 0` 表示未入库。
+3. 软删除过滤必须**全局化**，禁止每条查询手写 `!x.IsDeleted`。
+4. 仓储接口只暴露业务需要的方法，禁止把 `IQueryable`/ORM 客户端泄漏到 Domain。
+5. 多表写入必须走 `IUnitOfWork` 事务；禁止循环内逐条提交。
+6. CodeFirst 幂等建表 + 版本表；新增实体必须登记到实体清单。
+7. SQL 禁止字符串插值拼参数（`long/int` 主键插值需注明理由）；路径/连接串由常量类提供。
+
+## 7 通信与外部集成
+
+1. 通信层只做"链路 + 编解码"，业务语义留 Domain。
+2. 每协议一接口，上层只依赖接口（便于注入假实现）。
+3. 必须内置：连接/读超时、心跳、断线重连（退避）、重试上限、状态事件。
+4. 重试用 Polly 策略表达，禁止手写 `for + catch + Sleep`。
+5. 协议帧统一结构 + 十六进制日志钩子，现场可回放。
+6. 帧解析/信号处理设计为可替换策略，换实现只改绑定。
+
+## 8 配置与路径
+
+1. 配置强类型化（`IOptions<T>` / 不可变快照），业务代码不直接读 ini/json/注册表。
+2. 部署配置（连接串、设备地址）与业务参数（阈值、工艺）分离，后者入库。
+3. 路径单点（`WorkPath`）；禁止散落硬编码；规则文件与代码不用绝对路径。
+4. 安装/升级不得覆盖现场数据目录（`Config/`、`DB/`、`Logs/`）。
+5. 配置读取失败必须在启动期暴露，不得静默用默认值。
+
+## 9 UI 与 MVVM
+
+1. View 只做布局与绑定；禁止业务判断、禁止访问数据库/串口/容器。
+2. ViewModel 不引用 DAL，取数经 Domain/Business。
+3. 属性通知**全项目一种**（`SetAndNotify` 或 Fody，二选一）。
+4. 命令写法统一（`{s:Action}` + `CanXxx` 或 `RelayCommand`），不混用。
+5. 用户可见文本零硬编码，全部走资源键（含 VM 拼接消息、MessageBox 文案）。
+6. 样式/颜色/间距集中到共享资源字典，禁止各 View 复制 Style。
+7. VM 不暴露第三方 UI 类型（如 `PackIconKind`）；长耗时操作必须有 `IsBusy` 反馈。
+8. 单 VM > **800** 行 → 拆子 VM 或抽交互服务。
+
+## 10 命名与风格
+
+1. 类型/方法/属性/事件 `PascalCase`；私有字段 `_camelCase`（**禁止** `m_`）。
+2. 异步方法 `XxxAsync`；布尔 `Is/Has/Can/Need` 前缀。
+3. 枚举单数名词，**禁止** `Enum_` 前缀；配置键/协议码收敛到常量类。
+4. 一文件一公共类型，文件名 = 类型名；命名空间与目录一致。
+5. 必加大括号；行宽 ≤ 120；CRLF（Windows）；含中文源文件 UTF-8 with BOM。
+6. 公共类型/方法写中文 XML 注释，解释"为什么"；TODO 必须带负责人/单号/期限。
+
+## 11 测试与质量闸门
+
+1. 纯逻辑必须有单元测试：领域服务、算法、编解码、状态机、乐观锁。
+2. 硬件/外部依赖用假实现注入；"没有硬件"不是不写测试的理由。
+3. CI 至少：`restore → build(warnaserror) → test → format verify`。
+4. 控制台联调脚本不能替代单元测试；缺陷修复先补可复现测试。
+5. 提交 `.editorconfig`，命名规则 severity ≥ `warning`。
+
+## 12 提交前自检（10 条）
+
+- [ ] 没有新增跨层/反向引用？
+- [ ] 新配置项/路径/错误码已收敛到常量，没有魔法值？
+- [ ] 公开类型/方法有中文 XML 注释，且与实现一致？
+- [ ] 没有 `async void` / `.Result` / `catch {}` / 无 `ct` 的异步？
+- [ ] 跨线程写 UI 走统一入口？
+- [ ] 用户可见文本全部来自资源键？
+- [ ] 新实体已登记建表清单？软删/事务到位？
+- [ ] 新依赖（NuGet/项目）在描述里说明了理由？
+- [ ] 补了能复现缺陷的测试？
+- [ ] 设计文档/规则文件同步更新？

@@ -24,6 +24,30 @@ https://github.com/MerleMa/CodeBuddySkills.git
 | 插件 | 说明 | 版本 |
 |---|---|---|
 | `software-design-doc` | 概要设计(HLD)/详细设计(LLD)文档生成与评审，区分全新设计与补充设计，按需裁剪章节、生成 Mermaid 图表 | 1.0.0 |
+| `dotnet-specs` | .NET 编码规范：内置通用规范全文与项目规范模板，可在项目内生成/更新 `.codebuddy/rules` 规则文件，也可在写码与评审时按红线核对 | 1.0.0 |
+
+## dotnet-specs 用法
+
+安装后**不会自动执行**，需要在一个 .NET 项目里触发一次：
+
+```
+装一下 .NET 规范
+```
+
+技能会：探测技术栈（TFM/DI/MVVM/ORM/日志/本地化/测试）→ 在项目里生成两个规则文件：
+
+```
+.codebuddy/rules/dotnet-general.mdc    # 通用红线 + 自检（≤200 行）
+.codebuddy/rules/project-spec.mdc      # 项目专属规范（占位符已按探测结果填充）
+```
+
+约定：
+
+- 只覆盖 frontmatter 含 `spec-source: MerleMa/CodeBuddySkills` 的文件，**不会动你手写的规则**；
+- 技术栈探测不到时写 `未探测到`，需要你补，不会瞎猜；
+- 规则文件应提交进 git，团队共享；
+- 规范正文建议放项目 `docs/`，规则文件只留红线和指针，避免漂移；
+- 更新规范：改本仓库 → `marketplace update` → 在项目里再触发一次即可覆盖。
 
 ## 仓库结构（一个仓库维护多个插件）
 

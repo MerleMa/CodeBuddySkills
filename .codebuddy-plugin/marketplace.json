@@ -4,7 +4,7 @@
     "name": "MerleMa"
   },
   "description": "个人 CodeBuddy 插件市场：软件设计文档、代码评审等插件",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "plugins": [
     {
       "name": "software-design-doc",
@@ -13,6 +13,14 @@
       "version": "1.0.0",
       "category": "productivity",
       "keywords": ["设计文档", "概要设计", "详细设计", "HLD", "LLD"]
+    },
+    {
+      "name": "dotnet-specs",
+      "source": "./plugins/dotnet-specs",
+      "description": ".NET 项目编码规范：内置通用规范全文与项目规范模板，可一键生成/更新 .codebuddy/rules 规则文件，也可在写码与评审时按红线核对",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["代码规范", "dotnet", "C#", "WPF", "rules", "评审", "架构"]
     }
   ]
 }

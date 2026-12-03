@@ -1,0 +1,10 @@
+{
+  "name": "dotnet-specs",
+  "version": "1.0.0",
+  "description": ".NET 项目编码规范插件：内置《.NET 通用开发规范》全文与项目规范模板，可在目标项目一键生成/更新 .codebuddy/rules 规则文件，也可在编写、评审 C#/.NET 代码时按红线核对。",
+  "author": {
+    "name": "MerleMa"
+  },
+  "keywords": ["规范", "代码规范", "dotnet", "C#", "WPF", "rules", "评审", "架构"],
+  "license": "MIT"
+}
