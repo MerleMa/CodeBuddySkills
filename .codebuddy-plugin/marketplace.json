@@ -3,8 +3,8 @@
   "owner": {
     "name": "MerleMa"
   },
-  "description": "个人 CodeBuddy 插件市场：软件设计文档、代码评审等插件",
-  "version": "1.1.0",
+  "description": "个人 CodeBuddy 插件市场：设计文档、.NET 规范、DCS 日志分析、写作规范",
+  "version": "1.2.0",
   "plugins": [
     {
       "name": "software-design-doc",
@@ -21,6 +21,22 @@
       "version": "1.0.0",
       "category": "productivity",
       "keywords": ["代码规范", "dotnet", "C#", "WPF", "rules", "评审", "架构"]
+    },
+    {
+      "name": "dcs-log-analysis",
+      "source": "./plugins/dcs-log-analysis",
+      "description": "DCS(HotInk) 日志分析：按 HotId/QRCode 追踪任务流程，定位流程卡住、设备暂停、不打印、不进片的原因，输出带证据行的结论",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["日志分析", "DCS", "HotInk", "故障定位", "log4net", "流程追踪"]
+    },
+    {
+      "name": "writing-style",
+      "source": "./plugins/writing-style",
+      "description": "写作规范：术语统一、去 AI 腔、直白表达，覆盖设计文档、评审报告、README 与对话回复",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["写作", "术语", "文档规范", "去AI味", "中文"]
     }
   ]
 }

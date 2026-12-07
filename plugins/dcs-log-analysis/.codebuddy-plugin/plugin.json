@@ -1,0 +1,10 @@
+{
+  "name": "dcs-log-analysis",
+  "version": "1.0.0",
+  "description": "DCS(HotInk) 日志分析插件：解析 log4net 日志（Debug/Info/Warn/Error/Fatal），按时间窗与 HotId/QRCode 还原流程时间线，定位流程卡住、设备暂停、不打印、不进片的原因。",
+  "author": {
+    "name": "DCS"
+  },
+  "keywords": ["日志分析", "DCS", "HotInk", "故障定位", "log4net", "流程追踪", "RCS"],
+  "license": "MIT"
+}

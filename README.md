@@ -16,6 +16,8 @@ https://github.com/MerleMa/CodeBuddySkills.git
 ```
 /plugin marketplace add MerleMa/CodeBuddySkills
 /plugin install software-design-doc@merle-codebuddy-skills
+/plugin install dcs-log-analysis@merle-codebuddy-skills
+/plugin install writing-style@merle-codebuddy-skills
 /reload-plugins
 ```
 
@@ -25,6 +27,8 @@ https://github.com/MerleMa/CodeBuddySkills.git
 |---|---|---|
 | `software-design-doc` | 概要设计(HLD)/详细设计(LLD)文档生成与评审，区分全新设计与补充设计，按需裁剪章节、生成 Mermaid 图表 | 1.0.0 |
 | `dotnet-specs` | .NET 编码规范：内置通用规范全文与项目规范模板，可在项目内生成/更新 `.codebuddy/rules` 规则文件，也可在写码与评审时按红线核对 | 1.0.0 |
+| `dcs-log-analysis` | DCS(HotInk) 日志分析：按 HotId/QRCode 追踪任务流程，定位流程卡住、设备暂停、不打印、不进片的原因 | 1.0.0 |
+| `writing-style` | 写作规范：术语统一、去 AI 腔、直白表达，覆盖设计文档、评审报告与对话回复 | 1.0.0 |
 
 ## dotnet-specs 用法
 
@@ -48,6 +52,38 @@ https://github.com/MerleMa/CodeBuddySkills.git
 - 规则文件应提交进 git，团队共享；
 - 规范正文建议放项目 `docs/`，规则文件只留红线和指针，避免漂移；
 - 更新规范：改本仓库 → `marketplace update` → 在项目里再触发一次即可覆盖。
+
+## dcs-log-analysis 用法
+
+装上后在对话里直接给出日志文件路径，或把内容贴进来：
+
+```
+D:\logs\2026-07-13\Debug.log 里，任务 20260713143012001 为什么停在撕膜节点没往下走？
+```
+
+技能先锁定时间窗，再按模块建立时间线，对照阻塞点清单排除原因，输出带日志行号与结论的报告。
+
+- 只读用户给的文件，不自行遍历磁盘找日志目录；
+- 支持单个文件、多个文件、整个日期目录三种给法；
+- `Debug.log` 承载全部业务轨迹（`AppendMsg` 全部落在这里），只有一个 `Debug.log` 也能分析；
+- `audit.db`、MongoDB、`crash.log` 只在用户主动提供时作为补充证据。
+
+## writing-style 用法
+
+作为默认写作约束使用，不需要显式触发。产出或评审中文/英文文字内容时自动生效：
+
+| 场景 | 参考文件 |
+|---|---|
+| 用词拿不准 | `references/terms.md` |
+| 自查 AI 腔、黑话、翻译腔 | `references/ai-flavor.md` |
+| 写文档、报告、长文本 | `references/sentences.md` |
+| 对话、评审口述、短文本 | `references/voice.md` |
+
+交付前可用脚本扫描用词：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File <skill目录>\scripts\check-writing.ps1 -Path <产物文件或目录>
+```
 
 ## 仓库结构（一个仓库维护多个插件）
 

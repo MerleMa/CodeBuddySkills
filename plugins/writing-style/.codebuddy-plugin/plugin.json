@@ -1,0 +1,10 @@
+{
+  "name": "writing-style",
+  "version": "1.0.0",
+  "description": "写作规范插件：统一软件行业术语，去除 AI 腔、黑话与翻译腔，覆盖设计文档、评审报告、README、提交信息、代码注释与对话回复。",
+  "author": {
+    "name": "DCS"
+  },
+  "keywords": ["写作", "术语", "文档规范", "去AI味", "中文", "英文"],
+  "license": "MIT"
+}
