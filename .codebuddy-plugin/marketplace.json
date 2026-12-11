@@ -9,10 +9,10 @@
     {
       "name": "software-design-doc",
       "source": "./plugins/software-design-doc",
-      "description": "概要设计(HLD)与详细设计(LLD)文档生成/评审，区分全新设计与补充设计，含图表与决策留痕",
-      "version": "1.0.0",
+      "description": "概要设计(HLD)、详细设计(LLD)与提测文档生成/评审，区分全新设计与补充设计，按需裁剪章节并生成 Mermaid 图表",
+      "version": "1.0.2",
       "category": "productivity",
-      "keywords": ["设计文档", "概要设计", "详细设计", "HLD", "LLD"]
+      "keywords": ["设计文档", "概要设计", "详细设计", "提测文档", "HLD", "LLD"]
     },
     {
       "name": "dotnet-specs",
